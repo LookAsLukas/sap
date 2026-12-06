@@ -1,0 +1,15 @@
+<resources>
+    <string name="app_name">SAP Client</string>
+    <string name="status_connected">Connected</string>
+    <string name="status_disconnected">Disconnected</string>
+    <string name="status_enrolling">Enrolled</string>
+    <string name="status_handshake">Handshaking…</string>
+    <string name="connect">Connect</string>
+    <string name="send">Send reading</string>
+    <string name="enroll">Enroll</string>
+    <string name="token_hint">One-time enrollment token</string>
+    <string name="server_hint">Enrollment endpoint host:port (TLS)</string>
+    <string name="server_key_hint">server_public_key (64 hex chars)</string>
+    <string name="payload_hint">Temperature in °C</string>
+    <string name="log">Log</string>
+</resources>

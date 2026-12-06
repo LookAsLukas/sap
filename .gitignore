@@ -1,3 +1,41 @@
+# Python
 __pycache__/
+*.py[cod]
+*.pyo
 .venv/
+venv/
+
+# Secrets / local keys
 *.key
+
+# Gradle / Android / Java / Kotlin build artifacts
+.gradle/
+**/build/
+.kotlin/
+**/.kotlin/
+bin/
+out/
+*.class
+*.jar
+!gradle/wrapper/gradle-wrapper.jar
+!**/gradle/wrapper/gradle-wrapper.jar
+*.apk
+*.aab
+*.aar
+*.dex
+*.ap_
+*.hprof
+
+# Android/IDE local files
+local.properties
+**/local.properties
+.idea/
+*.iml
+.cxx/
+.externalNativeBuild/
+captures/
+
+# OS junk
+.DS_Store
+Thumbs.db
+

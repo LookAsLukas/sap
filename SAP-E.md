@@ -126,10 +126,11 @@ After enrollment, the app stores:
 - `app_instance_id`;
 - its long-term app private key;
 - the pinned server key;
-- any enrollment configuration returned by the server.
+- the signed `data_endpoint` from the enrollment configuration.
 
 SAP/1 then uses `app_instance_id` to identify the app installation and the app
-private key to sign the data-plane handshake.
+private key to sign the data-plane handshake. The app opens a plain TCP
+connection to `data_endpoint`; TLS is not used for SAP/1.
 
 ---
 
@@ -152,9 +153,11 @@ and must not be replayable.
 
 ### 3.2 Separate endpoint
 
-Enrollment SHOULD use a separate endpoint or port from the SAP/1 data endpoint.
-This keeps enrollment rate limits, logging, and attack controls separate from
-the high-volume data path.
+Enrollment MUST use a separate endpoint or port from the SAP/1 data endpoint.
+The enrollment endpoint accepts only TLS 1.3 and only SAP-E/1 messages. The
+SAP/1 data endpoint accepts only plaintext TCP and only SAP/1 messages. This
+keeps enrollment rate limits, logging, and attack controls separate from the
+high-volume data path.
 
 ### 3.3 Application-level signatures
 
@@ -647,7 +650,7 @@ Defined keys for v1:
 
 | Key | Name | Value type | Default |
 |---:|---|---|---:|
-| `0x0001` | `data_endpoint` | UTF-8 `host:port` | App default |
+| `0x0001` | `data_endpoint` | UTF-8 `host:port` | Required for v1 |
 | `0x0002` | `max_frame_size` | `u32` | 65536 |
 | `0x0003` | `max_readings_per_frame` | `u16` | 1000 |
 | `0x0004` | `idle_timeout_seconds` | `u32` | 120 |
@@ -662,7 +665,9 @@ Rules:
 - unknown keys with the high bit set (`0x8000`) MUST cause the app to reject the
   configuration;
 - other unknown keys SHOULD be ignored;
-- the app MUST validate the signed response before using `config`.
+- the app MUST validate the signed response before using `config`;
+- `data_endpoint` MUST be present and MUST be used as a plain TCP endpoint;
+  the app MUST NOT apply TLS to the SAP/1 connection.
 
 ### 8.3 No secrets in the response
 

@@ -23,7 +23,11 @@ The protocol provides:
 - a clear trust boundary: the server authenticates the app, not the sensor.
 
 Enrollment is defined by the companion protocol SAP-E/1 in `SAP-E.md`. The app
-MUST complete SAP-E/1 before using SAP/1.
+MUST complete SAP-E/1 before using SAP/1. SAP-E/1 runs over TLS 1.3; SAP/1 itself
+runs over plain TCP. SAP/1 does not use TLS: confidentiality, integrity, and
+peer authentication for the data plane come from the SAP/1 handshake and AEAD.
+The app connects to the plaintext SAP/1 endpoint from the signed enrollment
+configuration.
 
 The server trusts the app to validate sensor data. If the app is compromised,
 the server cannot distinguish malicious data from legitimate data. This is an
@@ -181,8 +185,11 @@ MUST be generated using a cryptographically secure random number generator.
 
 ### 4.2 Phases
 
-1. **Enrollment** — one-time registration of the app public key via SAP-E/1.
-2. **Handshake** — signed ephemeral ECDH and mutual authentication.
+1. **Enrollment** — one-time registration of the app public key via SAP-E/1 over
+   TLS 1.3 on the enrollment endpoint.
+2. **Handshake** — the app opens a plain TCP connection to the `data_endpoint`
+   from the signed enrollment configuration, then performs signed ephemeral
+   ECDH and mutual authentication.
 3. **Data transfer** — AEAD-protected data and ACK frames.
 4. **Close** — authenticated shutdown or reconnect.
 
@@ -854,6 +861,20 @@ App instance IDs, sensor IDs, and timestamps leak metadata. The server SHOULD:
 - encrypt data at rest;
 - define retention periods;
 - restrict access to readings and logs.
+
+### 11.10 Plaintext transport metadata
+
+SAP/1 runs over plain TCP. Handshake frames are not encrypted, so an on-path
+observer can see fields such as `app_instance_id`, session ID, protocol/app
+version, timestamps, key IDs, frame types, frame sizes, and traffic timing.
+
+This is metadata exposure, not an authentication bypass. Seeing an
+`app_instance_id` does not allow impersonation: the server accepts a SAP/1
+session only after verifying the app's Ed25519 `ClientAuth` signature over the
+fresh handshake transcript. Impersonation still requires the app private key (or
+another compromise such as key theft or a malicious enrolled key). Data frames
+after the handshake remain confidentiality- and integrity-protected by
+ChaCha20-Poly1305.
 
 ---
 
